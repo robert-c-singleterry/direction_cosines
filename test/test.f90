@@ -46,7 +46,7 @@ Program test
 !
   Allocate ( dc_w(rays) )
   Do i = 1, rays
-     Call dc_w(i)%set_Point ( dc(:,i) )
+     If ( .not. dc_w(i)%set_Point ( dc(:,i) ) ) Error Stop "Test: set_Point for dc failed"
   End Do
 !
 ! Write dc_w as points to a file
@@ -63,10 +63,10 @@ Program test
   If ( dc_r%get_Number_Rays()                .ne. rays                   ) Error Stop "get_Number_Rays external failed"
   dc_t = dc_r%get_DirCosine()
   Do i = 1, dc_r%get_Number_Rays()
-     If ( .not. All ( dc_r%get_DirCosine(i)  .eq. dc_w(i)%get_Point()  ) ) Error Stop "get_DC_Rays external failed"
+     If ( .not. All ( dc_r%get_DirCosine(i)  .eq. dc_w(i)%get_Point_real()  ) ) Error Stop "get_DC_Rays external failed"
      Do j = 1, dc_r%get_Dimen()
-        If ( dc_t(i)%get_Point(j)            .ne. dc_w(i)%get_Point(j)   ) Error Stop "get_DC_All external failed"
-        If ( dc_r%get_DirCosine(i,j)         .ne. dc_w(i)%get_Point(j)   ) Error Stop "get_DC_Element external failed"
+        If ( dc_t(i)%get_Point_real(j)       .ne. dc_w(i)%get_Point_real(j)   ) Error Stop "get_DC_All external failed"
+        If ( dc_r%get_DirCosine(i,j)         .ne. dc_w(i)%get_Point_real(j)   ) Error Stop "get_DC_Element external failed"
      End Do
   End Do
   If ( trim(dc_r%get_CDirCosine(7,1))        .ne. '0.7071068'            ) Error Stop 'get_CD_Element external failed'
@@ -82,10 +82,10 @@ Program test
   If ( dc_r%get_Number_Rays()                .ne. rays                   ) Error Stop "get_Number_Rays internal failed"
   dc_t = dc_r%get_DirCosine()
   Do i = 1, dc_r%get_Number_Rays()
-     If ( .not. All ( dc_r%get_DirCosine(i)  .eq. dc_w(i)%get_Point()  ) ) Error Stop "get_DC_Rays internal failed"
+     If ( .not. All ( dc_r%get_DirCosine(i)  .eq. dc_w(i)%get_Point_real()  ) ) Error Stop "get_DC_Rays internal failed"
      Do j = 1, dc_r%get_Dimen()
-        If ( dc_t(i)%get_Point(j)            .ne. dc_w(i)%get_Point(j)   ) Error Stop "get_DC_All internal failed"
-        If ( dc_r%get_DirCosine(i,j)         .ne. dc_w(i)%get_Point(j)   ) Error Stop "get_DC_Element internal failed"
+        If ( dc_t(i)%get_Point_real(j)       .ne. dc_w(i)%get_Point_real(j)   ) Error Stop "get_DC_All internal failed"
+        If ( dc_r%get_DirCosine(i,j)         .ne. dc_w(i)%get_Point_real(j)   ) Error Stop "get_DC_Element internal failed"
      End Do
   End Do
 !

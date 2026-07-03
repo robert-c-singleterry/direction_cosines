@@ -38,7 +38,7 @@ Contains
 !
   Module Procedure get_DC_Ray
      If ( ray .ge. 1  .and.  ray .le. DCD%number_rays ) Then
-        array = DCD%DC(ray)%get_Point()
+        array = DCD%DC(ray)%get_Point_real()
      Else
         Write (*,'(3(a,i7))') 'get_DC_Ray passed ray number ', ray, ' was not between ', 1, ' and ', DCD%number_rays
         array = HUGE(array(1))
@@ -48,7 +48,7 @@ Contains
   Module Procedure get_DC_Element
      If ( ray .ge. 1  .and.  ray .le. DCD%number_rays ) Then
         If ( ind .ge. DCD%l  .and.  ind .le. DCD%n ) Then
-           element = DCD%DC(ray)%get_Point(ind)
+           element = DCD%DC(ray)%get_Point_real(ind)
         Else
            Write (*,'(3(a,i7))') 'get_DC_Element passed index ', ind, ' was not between ', DCD%l, ' and ', DCD%n
            element = HUGE(element)
@@ -103,7 +103,7 @@ Contains
   Module Procedure set_DC_Ray
      If ( ray .ge. 1  .and.  ray .le. DCD%number_rays ) Then
         If ( Allocated ( DCD%DC ) ) Then
-           Call DCD%DC(ray)%set_Point(array)
+           If ( .not. DCD%DC(ray)%set_Point(array) ) Error Stop "set_Number_Rays: set_Point for array failed"
         Else
            Write (*,*) 'set_DC_Ray, <Direction_Cosine_Data>%DC array is not allocated to <Direction_Cosine_Data>%number_rays'
         End If
@@ -123,7 +123,7 @@ Contains
   Module Procedure Check_DirCosine
      Real(KIND=rkind) :: Epsilon_Check=0.0_rkind
      If ( ray .ge. 1  .and.  ray .le. DCD%number_rays ) Then
-        If ( abs ( 1.0_rkind - DCD%Length ( DCD%DC(ray)%get_Point(DCD%l), DCD%DC(ray)%get_Point(DCD%m), DCD%DC(ray)%get_Point(DCD%n) ) )  .gt.  epsilon(Epsilon_Check)*10.0 ) Then
+        If ( abs ( 1.0_rkind - DCD%Length ( DCD%DC(ray)%get_Point_real(DCD%l), DCD%DC(ray)%get_Point_real(DCD%m), DCD%DC(ray)%get_Point_real(DCD%n) ) )  .gt.  epsilon(Epsilon_Check)*10.0 ) Then
            Check = .false.
         Else
            Check = .true.
@@ -158,7 +158,7 @@ Contains
      If ( Allocated ( DCD%DC ) ) Deallocate ( DCD%DC )
      Allocate ( DCD%DC(DCD%number_rays) )
      Do i = 1, DCD%number_rays
-        Call DCD%DC(i)%set_Point ( data(i)%r )
+        If ( .not. DCD%DC(i)%set_Point ( data(i)%r ) ) Error Stop "Read_Direction_Cosines: set_Point for data(i)%r failed"
         Call DCD%Renormalize ( i )
      End Do
 !
@@ -166,8 +166,8 @@ Contains
 !
      Do i = 1, DCD%number_rays
         If ( .not. DCD%Check_DirCosine(i) ) Then
-           Write (*,'(a,i7,a,4f20.15)') 'Ray ', i, ' did not sum to one: l,m,n = ', DCD%DC(i)%get_Point(DCD%l), DCD%DC(i)%get_Point(DCD%m), DCD%DC(i)%get_Point(DCD%n), &
-                                                                       DCD%Length ( DCD%DC(i)%get_Point(DCD%l), DCD%DC(i)%get_Point(DCD%m), DCD%DC(i)%get_Point(DCD%n) )
+           Write (*,'(a,i7,a,4f20.15)') 'Ray ', i, ' did not sum to one: l,m,n = ', DCD%DC(i)%get_Point_real(DCD%l), DCD%DC(i)%get_Point_real(DCD%m), DCD%DC(i)%get_Point_real(DCD%n), &
+                                                                       DCD%Length ( DCD%DC(i)%get_Point_real(DCD%l), DCD%DC(i)%get_Point_real(DCD%m), DCD%DC(i)%get_Point_real(DCD%n) )
            Error Stop "Abort Read_Direction_Cosines"
         End If
      End Do
@@ -200,9 +200,9 @@ Contains
      Open ( newunit=LU, file=FILE, status='replace' )
      Do i = 1, num
         If ( internal ) Then
-           Write ( unit=LU, fmt='(3(1x,f11.7))' ) DCD%DC(i)%get_Point(DCD%l), DCD%DC(i)%get_Point(DCD%m), DCD%DC(i)%get_Point(DCD%n)
+           Write ( unit=LU, fmt='(3(1x,f11.7))' ) DCD%DC(i)%get_Point_real(DCD%l), DCD%DC(i)%get_Point_real(DCD%m), DCD%DC(i)%get_Point_real(DCD%n)
         Else
-           Write ( unit=LU, fmt='(3(1x,f11.7))' ) array(i)%get_Point(1),      array(i)%get_Point(2),      array(i)%get_Point(3)
+           Write ( unit=LU, fmt='(3(1x,f11.7))' ) array(i)%get_Point_real(1),      array(i)%get_Point_real(2),      array(i)%get_Point_real(3)
         End If
      End Do
      Close ( unit=LU )
@@ -215,9 +215,9 @@ Contains
 !
      Real(KIND=rkind), Dimension(3) :: temp
 !
-     temp(:) = DCD%DC(ray)%get_Point() 
+     temp(:) = DCD%DC(ray)%get_Point_real() 
      temp(:) = temp(:) / sqrt ( dot_product(temp(:),temp(:)) )
-     Call DCD%DC(ray)%set_Point ( temp )
+     If ( .not. DCD%DC(ray)%set_Point ( temp ) ) Error Stop "Renormalize: set_Point for temp failed"
 !
   End Procedure Renormalize
 !
